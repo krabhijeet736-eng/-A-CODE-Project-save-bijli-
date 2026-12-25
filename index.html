@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bill Kyun Badha? | Electricity Bill Anomaly Investigator</title>
+  <style>
+    :root {
+      --bg: #f4f7f6;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #0f766e;
+      --primary-hover: #0d5e58;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --ok: #16a34a;
+      --ok-bg: #f0fdf4;
+      --border: #e5e7eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: var(--card);
+      padding: 20px 24px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      color: var(--primary);
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .badge {
+      background: #ccfbf1;
+      color: #0f766e;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 768px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      padding: 20px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    }
+
+    .card h2 {
+      font-size: 1.12rem;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+
+    .hint {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    textarea {
+      width: 100%;
+      height: 155px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.88rem;
+      resize: vertical;
+      margin-bottom: 12px;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    button {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    button:hover {
+      background: var(--primary-hover);
+    }
+
+    button.secondary {
+      background: #e5e7eb;
+      color: #1f2937;
+    }
+
+    button.secondary:hover {
+      background: #d1d5db;
+    }
+
+    input[type="file"] {
+      font-size: 0.85rem;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .metric-box {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .metric-box .label {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .metric-box .val {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 50px 1fr 90px;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: 0.88rem;
+    }
+
+    .bar-track {
+      background: #f3f4f6;
+      height: 22px;
+      border-radius: 6px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 6px;
+      transition: width 0.3s ease;
+    }
+
+    .bar-normal {
+      background: var(--primary);
+    }
+
+    .bar-anomaly {
+      background: var(--danger);
+    }
+
+    .alert-list {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .alert-item {
+      background: var(--danger-bg);
+      border-left: 4px solid var(--danger);
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+    }
+
+    .ok-item {
+      background: var(--ok-bg);
+      border-left: 4px solid var(--ok);
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+    }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .calc-grid, .metrics {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+
+    .savings-output {
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      padding: 14px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      margin-top: 10px;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 8px 6px;
+      text-align: left;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .tag-anomaly {
+      color: var(--danger);
+      font-weight: 600;
+    }
+
+    .tag-normal {
+      color: var(--ok);
+      font-weight: 600;
+    }
+
+    footer {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Bill Kyun Badha?</h1>
+        <p>Electricity Bill Anomaly Investigation &amp; Conservation Simulator</p>
+      </div>
+      <span class="badge">HLT-CA-04 • Climate Action</span>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2>1. Bill Data Daalein (CSV / Sample)</h2>
+        <p class="hint">
+          Har line: <strong>month, days, units, amount</strong>. Sample data pre-loaded hai; aap apni CSV file bhi upload kar sakte hain.
+        </p>
+        <textarea id="csvInput">month, days, units, amount
+Jun, 30, 900, 7200
+Jul, 31, 930, 7440
+Aug, 30, 915, 7320
+Sep, 35, 1190, 9520
+Oct, 30, 1290, 10320
+Nov, 30, 870, 6960</textarea>
+        <div class="controls">
+          <input type="file" id="fileInput" accept=".csv,.txt" />
+        </div>
+        <div class="controls">
+          <button onclick="analyzeBills()">Bill Check Karo</button>
+          <button class="secondary" onclick="loadSample()">Reset Sample</button>
+        </div>
+        <p id="errorMsg" style="color: var(--danger); font-size: 0.85rem;"></p>
+      </section>
+
+      <section class="card">
+        <h2>2. Har Din Ki Usage (Normalized)</h2>
+        <div class="metrics">
+          <div class="metric-box">
+            <div class="label">Normal (Median)</div>
+            <div class="val" id="medianVal">-</div>
+          </div>
+          <div class="metric-box">
+            <div class="label">Anomaly Threshold</div>
+            <div class="val" id="thresholdVal">-</div>
+          </div>
+          <div class="metric-box">
+            <div class="label">Avg Rate</div>
+            <div class="val" id="rateVal">-</div>
+          </div>
+        </div>
+        <div id="chartArea"></div>
+        <div id="alertsArea" class="alert-list"></div>
+      </section>
+    </div>
+
+    <section class="card" style="margin-bottom: 20px;">
+      <h2>3. Detailed Breakdown Table</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Month</th>
+            <th>Days</th>
+            <th>Units</th>
+            <th>Units / Day</th>
+            <th>Amount (₹)</th>
+            <th>vs Median</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>4. Bachat Ka Andaza (Conservation Scenario)</h2>
+      <p class="hint">
+        Kisi bhi heavy appliance (AC, geyser, cooler, motor) ke daily ghante kam karke estimated savings dekhein.
+      </p>
+      <div class="calc-grid">
+        <div>
+          <label for="wattInput">Appliance ki power (Watt)</label>
+          <input type="number" id="wattInput" value="1498" min="1" oninput="updateSavings()" />
+        </div>
+        <div>
+          <label for="countInput">Kitne appliances</label>
+          <input type="number" id="countInput" value="4" min="1" oninput="updateSavings()" />
+        </div>
+        <div>
+          <label for="hoursInput">Roz kitne ghante kam chalayenge</label>
+          <input type="number" id="hoursInput" value="1" min="0.5" step="0.5" oninput="updateSavings()" />
+        </div>
+      </div>
+      <div class="savings-output" id="savingsOutput"></div>
+    </section>
+
+    <footer>
+      <strong>Transparent Assumptions:</strong> Sample data demo purpose ke liye hai. Anomaly detection <strong>+10% above median daily usage</strong> rule par based hai. Bachat calculation assumed average unit rate (slab aur fixed charges shamil nahi) aur full-power run par aadharit hai — ye measured reduction ka claim nahi hai.
+    </footer>
+  </div>
+
+  <script>
+    const SAMPLE_DATA = `month, days, units, amount
+Jun, 30, 900, 7200
+Jul, 31, 930, 7440
+Aug, 30, 915, 7320
+Sep, 35, 1190, 9520
+Oct, 30, 1290, 10320
+Nov, 30, 870, 6960`;
+
+    let currentAvgRate = 8.0;
+
+    document.getElementById("fileInput").addEventListener("change", function (e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (evt) {
+        document.getElementById("csvInput").value = evt.target.result;
+        analyzeBills();
+      };
+      reader.readAsText(file);
+    });
+
+    function loadSample() {
+      document.getElementById("csvInput").value = SAMPLE_DATA;
+      document.getElementById("fileInput").value = "";
+      analyzeBills();
+    }
+
+    function getMedian(arr) {
+      const sorted = [...arr].sort((a, b) => a - b);
+      const mid = Math.floor(sorted.length / 2);
+      return sorted.length % 2 !== 0
+        ? sorted[mid]
+        : (sorted[mid - 1] + sorted[mid]) / 2;
+    }
+
+    function analyzeBills() {
+      const raw = document.getElementById("csvInput").value.trim();
+      const errorMsg = document.getElementById("errorMsg");
+      errorMsg.textContent = "";
+
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const records = [];
+
+      for (const line of lines) {
+        if (line.toLowerCase().startsWith("month")) continue;
+        const parts = line.split(",").map(p => p.trim());
+        if (parts.length < 4) continue;
+        const month = parts[0];
+        const days = parseFloat(parts[1]);
+        const units = parseFloat(parts[2]);
+        const amount = parseFloat(parts[3]);
+        if (isNaN(days) || isNaN(units) || isNaN(amount) || days <= 0) continue;
+        records.push({
+          month,
+          days,
+          units,
+          amount,
+          daily: units / days
+        });
+      }
+
+      if (records.length === 0) {
+        errorMsg.textContent = "Valid CSV rows nahi mili. Format: month, days, units, amount";
+        return;
+      }
+
+      const dailyVals = records.map(r => r.daily);
+      const median = getMedian(dailyVals);
+      const threshold = median * 1.1;
+      const totalUnits = records.reduce((s, r) => s + r.units, 0);
+      const totalAmount = records.reduce((s, r) => s + r.amount, 0);
+      currentAvgRate = totalUnits > 0 ? totalAmount / totalUnits : 8.0;
+
+      document.getElementById("medianVal").textContent = `${median.toFixed(1)} u/d`;
+      document.getElementById("thresholdVal").textContent = `> ${threshold.toFixed(1)} u/d`;
+      document.getElementById("rateVal").textContent = `₹${currentAvgRate.toFixed(2)}/u`;
+
+      const maxDaily = Math.max(...dailyVals, threshold);
+      const chartArea = document.getElementById("chartArea");
+      const alertsArea = document.getElementById("alertsArea");
+      const tableBody = document.getElementById("tableBody");
+
+      chartArea.innerHTML = "";
+      alertsArea.innerHTML = "";
+      tableBody.innerHTML = "";
+
+      let anomalyCount = 0;
+
+      records.forEach(r => {
+        const diffPct = ((r.daily - median) / median) * 100;
+        const isAnomaly = r.daily > threshold;
+        if (isAnomaly) anomalyCount++;
+
+        const widthPct = Math.min((r.daily / maxDaily) * 100, 100);
+        const barRow = document.createElement("div");
+        barRow.className = "bar-row";
+        barRow.innerHTML = `
+          <strong>${r.month}</strong>
+          <div class="bar-track">
+            <div class="bar-fill ${isAnomaly ? "bar-anomaly" : "bar-normal"}" style="width: ${widthPct}%"></div>
+          </div>
+          <span>${r.daily.toFixed(1)} units</span>
+        `;
+        chartArea.appendChild(barRow);
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${r.month}</td>
+          <td>${r.days}</td>
+          <td>${r.units}</td>
+          <td>${r.daily.toFixed(1)}</td>
+          <td>₹${r.amount.toLocaleString("en-IN")}</td>
+          <td>${diffPct >= 0 ? "+" : ""}${diffPct.toFixed(0)}%</td>
+          <td class="${isAnomaly ? "tag-anomaly" : "tag-normal"}">${isAnomaly ? "Anomaly" : "Normal"}</td>
+        `;
+        tableBody.appendChild(tr);
+
+        if (isAnomaly) {
+          const alertDiv = document.createElement("div");
+          alertDiv.className = "alert-item";
+          alertDiv.innerHTML = `<strong>${r.month}:</strong> daily usage normal se <strong>${diffPct.toFixed(0)}% zyada</strong> (${r.daily.toFixed(1)} vs ${median.toFixed(1)} units/din). Check karo: naya appliance, AC/geyser ke ghante, ya zyada log.`;
+          alertsArea.appendChild(alertDiv);
+        }
+      });
+
+      if (anomalyCount === 0) {
+        const okDiv = document.createElement("div");
+        okDiv.className = "ok-item";
+        okDiv.textContent = "Koi unusual spike nahi mila. Saare mahine normal range (+10% median) ke andar hain.";
+        alertsArea.appendChild(okDiv);
+      }
+
+      updateSavings();
+    }
+
+    function updateSavings() {
+      const watt = parseFloat(document.getElementById("wattInput").value) || 0;
+      const count = parseFloat(document.getElementById("countInput").value) || 0;
+      const hours = parseFloat(document.getElementById("hoursInput").value) || 0;
+
+      const unitsSaved30Days = (watt * count * hours * 30) / 1000;
+      const moneySaved = unitsSaved30Days * currentAvgRate;
+
+      document.getElementById("savingsOutput").innerHTML = `
+        <strong>Andaza:</strong> 30 din mein <strong>${Math.round(unitsSaved30Days)} units</strong>, lagbhag <strong>₹${Math.round(moneySaved).toLocaleString("en-IN")}</strong> bachat
+        (₹${currentAvgRate.toFixed(2)}/unit average; slab aur fixed charges shamil nahi). Maana gaya hai ki appliance poori power par chalta hai.
+      `;
+    }
+
+    analyzeBills();
+  </script>
+</body>
+</html>
